@@ -19,7 +19,7 @@ const orderInclude = {
   },
 } satisfies Prisma.OrderInclude;
 
-const formatOrderIdentifier = (orderNumber?: number | null) => {
+const formatOrderIdentifier = (orderNumber?: string | number | null) => {
   if (!orderNumber && orderNumber !== 0) return null;
   return `ORD-${String(orderNumber).padStart(6, '0')}`;
 };
