@@ -57,6 +57,7 @@ export const ModelName = {
   Order: 'Order',
   OrderItem: 'OrderItem',
   ProviderProfile: 'ProviderProfile',
+  CustomerProfile: 'CustomerProfile',
   Review: 'Review',
   User: 'User'
 } as const
@@ -130,6 +131,7 @@ export type MealCategoryScalarFieldEnum = (typeof MealCategoryScalarFieldEnum)[k
 
 export const OrderScalarFieldEnum = {
   id: 'id',
+  orderNumber: 'orderNumber',
   totalAmount: 'totalAmount',
   totalItems: 'totalItems',
   status: 'status',
@@ -142,7 +144,8 @@ export const OrderScalarFieldEnum = {
   userId: 'userId',
   providerId: 'providerId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  customerProfileId: 'customerProfileId'
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
@@ -184,6 +187,19 @@ export const ProviderProfileScalarFieldEnum = {
 export type ProviderProfileScalarFieldEnum = (typeof ProviderProfileScalarFieldEnum)[keyof typeof ProviderProfileScalarFieldEnum]
 
 
+export const CustomerProfileScalarFieldEnum = {
+  id: 'id',
+  avatar: 'avatar',
+  phone: 'phone',
+  address: 'address',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomerProfileScalarFieldEnum = (typeof CustomerProfileScalarFieldEnum)[keyof typeof CustomerProfileScalarFieldEnum]
+
+
 export const ReviewScalarFieldEnum = {
   id: 'id',
   rating: 'rating',
@@ -192,7 +208,8 @@ export const ReviewScalarFieldEnum = {
   userId: 'userId',
   providerId: 'providerId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  customerProfileId: 'customerProfileId'
 } as const
 
 export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]

@@ -95,6 +95,7 @@ export const MealQuerySchema = z
         status: z.enum(MealStatus),
         isVegan: z.boolean(),
         isBestSeller: z.boolean(),
+        mealCategoryId: z.uuid(),
       })
       .partial()
       .optional(),

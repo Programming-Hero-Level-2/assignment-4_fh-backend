@@ -43,6 +43,7 @@ export type ReviewMinAggregateOutputType = {
   providerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  customerProfileId: string | null
 }
 
 export type ReviewMaxAggregateOutputType = {
@@ -54,6 +55,7 @@ export type ReviewMaxAggregateOutputType = {
   providerId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  customerProfileId: string | null
 }
 
 export type ReviewCountAggregateOutputType = {
@@ -65,6 +67,7 @@ export type ReviewCountAggregateOutputType = {
   providerId: number
   createdAt: number
   updatedAt: number
+  customerProfileId: number
   _all: number
 }
 
@@ -86,6 +89,7 @@ export type ReviewMinAggregateInputType = {
   providerId?: true
   createdAt?: true
   updatedAt?: true
+  customerProfileId?: true
 }
 
 export type ReviewMaxAggregateInputType = {
@@ -97,6 +101,7 @@ export type ReviewMaxAggregateInputType = {
   providerId?: true
   createdAt?: true
   updatedAt?: true
+  customerProfileId?: true
 }
 
 export type ReviewCountAggregateInputType = {
@@ -108,6 +113,7 @@ export type ReviewCountAggregateInputType = {
   providerId?: true
   createdAt?: true
   updatedAt?: true
+  customerProfileId?: true
   _all?: true
 }
 
@@ -206,6 +212,7 @@ export type ReviewGroupByOutputType = {
   providerId: string
   createdAt: Date
   updatedAt: Date
+  customerProfileId: string | null
   _count: ReviewCountAggregateOutputType | null
   _avg: ReviewAvgAggregateOutputType | null
   _sum: ReviewSumAggregateOutputType | null
@@ -240,9 +247,11 @@ export type ReviewWhereInput = {
   providerId?: Prisma.StringFilter<"Review"> | string
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
+  customerProfileId?: Prisma.StringNullableFilter<"Review"> | string | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   provider?: Prisma.XOR<Prisma.ProviderProfileScalarRelationFilter, Prisma.ProviderProfileWhereInput>
+  customerProfile?: Prisma.XOR<Prisma.CustomerProfileNullableScalarRelationFilter, Prisma.CustomerProfileWhereInput> | null
 }
 
 export type ReviewOrderByWithRelationInput = {
@@ -254,9 +263,11 @@ export type ReviewOrderByWithRelationInput = {
   providerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  customerProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   provider?: Prisma.ProviderProfileOrderByWithRelationInput
+  customerProfile?: Prisma.CustomerProfileOrderByWithRelationInput
 }
 
 export type ReviewWhereUniqueInput = Prisma.AtLeast<{
@@ -271,9 +282,11 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   providerId?: Prisma.StringFilter<"Review"> | string
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
+  customerProfileId?: Prisma.StringNullableFilter<"Review"> | string | null
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   provider?: Prisma.XOR<Prisma.ProviderProfileScalarRelationFilter, Prisma.ProviderProfileWhereInput>
+  customerProfile?: Prisma.XOR<Prisma.CustomerProfileNullableScalarRelationFilter, Prisma.CustomerProfileWhereInput> | null
 }, "id" | "orderId">
 
 export type ReviewOrderByWithAggregationInput = {
@@ -285,6 +298,7 @@ export type ReviewOrderByWithAggregationInput = {
   providerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  customerProfileId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ReviewCountOrderByAggregateInput
   _avg?: Prisma.ReviewAvgOrderByAggregateInput
   _max?: Prisma.ReviewMaxOrderByAggregateInput
@@ -304,6 +318,7 @@ export type ReviewScalarWhereWithAggregatesInput = {
   providerId?: Prisma.StringWithAggregatesFilter<"Review"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
+  customerProfileId?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
 }
 
 export type ReviewCreateInput = {
@@ -315,6 +330,7 @@ export type ReviewCreateInput = {
   order: Prisma.OrderCreateNestedOneWithoutReviewInput
   user: Prisma.UserCreateNestedOneWithoutReviewsInput
   provider: Prisma.ProviderProfileCreateNestedOneWithoutReviewsInput
+  customerProfile?: Prisma.CustomerProfileCreateNestedOneWithoutReviewsInput
 }
 
 export type ReviewUncheckedCreateInput = {
@@ -326,6 +342,7 @@ export type ReviewUncheckedCreateInput = {
   providerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  customerProfileId?: string | null
 }
 
 export type ReviewUpdateInput = {
@@ -337,6 +354,7 @@ export type ReviewUpdateInput = {
   order?: Prisma.OrderUpdateOneRequiredWithoutReviewNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
   provider?: Prisma.ProviderProfileUpdateOneRequiredWithoutReviewsNestedInput
+  customerProfile?: Prisma.CustomerProfileUpdateOneWithoutReviewsNestedInput
 }
 
 export type ReviewUncheckedUpdateInput = {
@@ -348,6 +366,7 @@ export type ReviewUncheckedUpdateInput = {
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReviewCreateManyInput = {
@@ -359,6 +378,7 @@ export type ReviewCreateManyInput = {
   providerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  customerProfileId?: string | null
 }
 
 export type ReviewUpdateManyMutationInput = {
@@ -378,6 +398,7 @@ export type ReviewUncheckedUpdateManyInput = {
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReviewNullableScalarRelationFilter = {
@@ -404,6 +425,7 @@ export type ReviewCountOrderByAggregateInput = {
   providerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  customerProfileId?: Prisma.SortOrder
 }
 
 export type ReviewAvgOrderByAggregateInput = {
@@ -419,6 +441,7 @@ export type ReviewMaxOrderByAggregateInput = {
   providerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  customerProfileId?: Prisma.SortOrder
 }
 
 export type ReviewMinOrderByAggregateInput = {
@@ -430,6 +453,7 @@ export type ReviewMinOrderByAggregateInput = {
   providerId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  customerProfileId?: Prisma.SortOrder
 }
 
 export type ReviewSumOrderByAggregateInput = {
@@ -510,6 +534,48 @@ export type ReviewUncheckedUpdateManyWithoutProviderNestedInput = {
   deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
 }
 
+export type ReviewCreateNestedManyWithoutCustomerProfileInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutCustomerProfileInput, Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput> | Prisma.ReviewCreateWithoutCustomerProfileInput[] | Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput | Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput[]
+  createMany?: Prisma.ReviewCreateManyCustomerProfileInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUncheckedCreateNestedManyWithoutCustomerProfileInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutCustomerProfileInput, Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput> | Prisma.ReviewCreateWithoutCustomerProfileInput[] | Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput | Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput[]
+  createMany?: Prisma.ReviewCreateManyCustomerProfileInputEnvelope
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+}
+
+export type ReviewUpdateManyWithoutCustomerProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutCustomerProfileInput, Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput> | Prisma.ReviewCreateWithoutCustomerProfileInput[] | Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput | Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutCustomerProfileInput | Prisma.ReviewUpsertWithWhereUniqueWithoutCustomerProfileInput[]
+  createMany?: Prisma.ReviewCreateManyCustomerProfileInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutCustomerProfileInput | Prisma.ReviewUpdateWithWhereUniqueWithoutCustomerProfileInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutCustomerProfileInput | Prisma.ReviewUpdateManyWithWhereWithoutCustomerProfileInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
+export type ReviewUncheckedUpdateManyWithoutCustomerProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutCustomerProfileInput, Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput> | Prisma.ReviewCreateWithoutCustomerProfileInput[] | Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput[]
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput | Prisma.ReviewCreateOrConnectWithoutCustomerProfileInput[]
+  upsert?: Prisma.ReviewUpsertWithWhereUniqueWithoutCustomerProfileInput | Prisma.ReviewUpsertWithWhereUniqueWithoutCustomerProfileInput[]
+  createMany?: Prisma.ReviewCreateManyCustomerProfileInputEnvelope
+  set?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  disconnect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  delete?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  connect?: Prisma.ReviewWhereUniqueInput | Prisma.ReviewWhereUniqueInput[]
+  update?: Prisma.ReviewUpdateWithWhereUniqueWithoutCustomerProfileInput | Prisma.ReviewUpdateWithWhereUniqueWithoutCustomerProfileInput[]
+  updateMany?: Prisma.ReviewUpdateManyWithWhereWithoutCustomerProfileInput | Prisma.ReviewUpdateManyWithWhereWithoutCustomerProfileInput[]
+  deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
+}
+
 export type ReviewCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.ReviewCreateWithoutUserInput, Prisma.ReviewUncheckedCreateWithoutUserInput> | Prisma.ReviewCreateWithoutUserInput[] | Prisma.ReviewUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutUserInput | Prisma.ReviewCreateOrConnectWithoutUserInput[]
@@ -560,6 +626,7 @@ export type ReviewCreateWithoutOrderInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutReviewsInput
   provider: Prisma.ProviderProfileCreateNestedOneWithoutReviewsInput
+  customerProfile?: Prisma.CustomerProfileCreateNestedOneWithoutReviewsInput
 }
 
 export type ReviewUncheckedCreateWithoutOrderInput = {
@@ -570,6 +637,7 @@ export type ReviewUncheckedCreateWithoutOrderInput = {
   providerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  customerProfileId?: string | null
 }
 
 export type ReviewCreateOrConnectWithoutOrderInput = {
@@ -596,6 +664,7 @@ export type ReviewUpdateWithoutOrderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
   provider?: Prisma.ProviderProfileUpdateOneRequiredWithoutReviewsNestedInput
+  customerProfile?: Prisma.CustomerProfileUpdateOneWithoutReviewsNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutOrderInput = {
@@ -606,6 +675,7 @@ export type ReviewUncheckedUpdateWithoutOrderInput = {
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReviewCreateWithoutProviderInput = {
@@ -616,6 +686,7 @@ export type ReviewCreateWithoutProviderInput = {
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutReviewInput
   user: Prisma.UserCreateNestedOneWithoutReviewsInput
+  customerProfile?: Prisma.CustomerProfileCreateNestedOneWithoutReviewsInput
 }
 
 export type ReviewUncheckedCreateWithoutProviderInput = {
@@ -626,6 +697,7 @@ export type ReviewUncheckedCreateWithoutProviderInput = {
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  customerProfileId?: string | null
 }
 
 export type ReviewCreateOrConnectWithoutProviderInput = {
@@ -666,6 +738,55 @@ export type ReviewScalarWhereInput = {
   providerId?: Prisma.StringFilter<"Review"> | string
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
+  customerProfileId?: Prisma.StringNullableFilter<"Review"> | string | null
+}
+
+export type ReviewCreateWithoutCustomerProfileInput = {
+  id?: string
+  rating: number
+  comment: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutReviewInput
+  user: Prisma.UserCreateNestedOneWithoutReviewsInput
+  provider: Prisma.ProviderProfileCreateNestedOneWithoutReviewsInput
+}
+
+export type ReviewUncheckedCreateWithoutCustomerProfileInput = {
+  id?: string
+  rating: number
+  comment: string
+  orderId: string
+  userId: string
+  providerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewCreateOrConnectWithoutCustomerProfileInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutCustomerProfileInput, Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput>
+}
+
+export type ReviewCreateManyCustomerProfileInputEnvelope = {
+  data: Prisma.ReviewCreateManyCustomerProfileInput | Prisma.ReviewCreateManyCustomerProfileInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReviewUpsertWithWhereUniqueWithoutCustomerProfileInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutCustomerProfileInput, Prisma.ReviewUncheckedUpdateWithoutCustomerProfileInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutCustomerProfileInput, Prisma.ReviewUncheckedCreateWithoutCustomerProfileInput>
+}
+
+export type ReviewUpdateWithWhereUniqueWithoutCustomerProfileInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutCustomerProfileInput, Prisma.ReviewUncheckedUpdateWithoutCustomerProfileInput>
+}
+
+export type ReviewUpdateManyWithWhereWithoutCustomerProfileInput = {
+  where: Prisma.ReviewScalarWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutCustomerProfileInput>
 }
 
 export type ReviewCreateWithoutUserInput = {
@@ -676,6 +797,7 @@ export type ReviewCreateWithoutUserInput = {
   updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutReviewInput
   provider: Prisma.ProviderProfileCreateNestedOneWithoutReviewsInput
+  customerProfile?: Prisma.CustomerProfileCreateNestedOneWithoutReviewsInput
 }
 
 export type ReviewUncheckedCreateWithoutUserInput = {
@@ -686,6 +808,7 @@ export type ReviewUncheckedCreateWithoutUserInput = {
   providerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  customerProfileId?: string | null
 }
 
 export type ReviewCreateOrConnectWithoutUserInput = {
@@ -722,6 +845,7 @@ export type ReviewCreateManyProviderInput = {
   userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  customerProfileId?: string | null
 }
 
 export type ReviewUpdateWithoutProviderInput = {
@@ -732,6 +856,7 @@ export type ReviewUpdateWithoutProviderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutReviewNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
+  customerProfile?: Prisma.CustomerProfileUpdateOneWithoutReviewsNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutProviderInput = {
@@ -742,6 +867,7 @@ export type ReviewUncheckedUpdateWithoutProviderInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReviewUncheckedUpdateManyWithoutProviderInput = {
@@ -750,6 +876,51 @@ export type ReviewUncheckedUpdateManyWithoutProviderInput = {
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ReviewCreateManyCustomerProfileInput = {
+  id?: string
+  rating: number
+  comment: string
+  orderId: string
+  userId: string
+  providerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ReviewUpdateWithoutCustomerProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUpdateOneRequiredWithoutReviewNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
+  provider?: Prisma.ProviderProfileUpdateOneRequiredWithoutReviewsNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutCustomerProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ReviewUncheckedUpdateManyWithoutCustomerProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  providerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -762,6 +933,7 @@ export type ReviewCreateManyUserInput = {
   providerId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  customerProfileId?: string | null
 }
 
 export type ReviewUpdateWithoutUserInput = {
@@ -772,6 +944,7 @@ export type ReviewUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutReviewNestedInput
   provider?: Prisma.ProviderProfileUpdateOneRequiredWithoutReviewsNestedInput
+  customerProfile?: Prisma.CustomerProfileUpdateOneWithoutReviewsNestedInput
 }
 
 export type ReviewUncheckedUpdateWithoutUserInput = {
@@ -782,6 +955,7 @@ export type ReviewUncheckedUpdateWithoutUserInput = {
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ReviewUncheckedUpdateManyWithoutUserInput = {
@@ -792,6 +966,7 @@ export type ReviewUncheckedUpdateManyWithoutUserInput = {
   providerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerProfileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -805,9 +980,11 @@ export type ReviewSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   providerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  customerProfileId?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderProfileDefaultArgs<ExtArgs>
+  customerProfile?: boolean | Prisma.Review$customerProfileArgs<ExtArgs>
 }, ExtArgs["result"]["review"]>
 
 export type ReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -819,9 +996,11 @@ export type ReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   providerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  customerProfileId?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderProfileDefaultArgs<ExtArgs>
+  customerProfile?: boolean | Prisma.Review$customerProfileArgs<ExtArgs>
 }, ExtArgs["result"]["review"]>
 
 export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -833,9 +1012,11 @@ export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   providerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  customerProfileId?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderProfileDefaultArgs<ExtArgs>
+  customerProfile?: boolean | Prisma.Review$customerProfileArgs<ExtArgs>
 }, ExtArgs["result"]["review"]>
 
 export type ReviewSelectScalar = {
@@ -847,23 +1028,27 @@ export type ReviewSelectScalar = {
   providerId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  customerProfileId?: boolean
 }
 
-export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rating" | "comment" | "orderId" | "userId" | "providerId" | "createdAt" | "updatedAt", ExtArgs["result"]["review"]>
+export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rating" | "comment" | "orderId" | "userId" | "providerId" | "createdAt" | "updatedAt" | "customerProfileId", ExtArgs["result"]["review"]>
 export type ReviewInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderProfileDefaultArgs<ExtArgs>
+  customerProfile?: boolean | Prisma.Review$customerProfileArgs<ExtArgs>
 }
 export type ReviewIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderProfileDefaultArgs<ExtArgs>
+  customerProfile?: boolean | Prisma.Review$customerProfileArgs<ExtArgs>
 }
 export type ReviewIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   provider?: boolean | Prisma.ProviderProfileDefaultArgs<ExtArgs>
+  customerProfile?: boolean | Prisma.Review$customerProfileArgs<ExtArgs>
 }
 
 export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -872,6 +1057,7 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     order: Prisma.$OrderPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
     provider: Prisma.$ProviderProfilePayload<ExtArgs>
+    customerProfile: Prisma.$CustomerProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -882,6 +1068,7 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     providerId: string
     createdAt: Date
     updatedAt: Date
+    customerProfileId: string | null
   }, ExtArgs["result"]["review"]>
   composites: {}
 }
@@ -1279,6 +1466,7 @@ export interface Prisma__ReviewClient<T, Null = never, ExtArgs extends runtime.T
   order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   provider<T extends Prisma.ProviderProfileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProviderProfileDefaultArgs<ExtArgs>>): Prisma.Prisma__ProviderProfileClient<runtime.Types.Result.GetResult<Prisma.$ProviderProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  customerProfile<T extends Prisma.Review$customerProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$customerProfileArgs<ExtArgs>>): Prisma.Prisma__CustomerProfileClient<runtime.Types.Result.GetResult<Prisma.$CustomerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1316,6 +1504,7 @@ export interface ReviewFieldRefs {
   readonly providerId: Prisma.FieldRef<"Review", 'String'>
   readonly createdAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly customerProfileId: Prisma.FieldRef<"Review", 'String'>
 }
     
 
@@ -1709,6 +1898,25 @@ export type ReviewDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Reviews to delete.
    */
   limit?: number
+}
+
+/**
+ * Review.customerProfile
+ */
+export type Review$customerProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerProfile
+   */
+  select?: Prisma.CustomerProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerProfile
+   */
+  omit?: Prisma.CustomerProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerProfileInclude<ExtArgs> | null
+  where?: Prisma.CustomerProfileWhereInput
 }
 
 /**

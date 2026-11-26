@@ -33,3 +33,21 @@ model ProviderProfile {
 
   @@map("provider_profiles")
 }
+
+model CustomerProfile {
+  id      String  @id @default(uuid())
+  avatar  String?
+  phone   String?
+  address String?
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders  Order[]
+  reviews Review[]
+
+  @@map("customer_profiles")
+}

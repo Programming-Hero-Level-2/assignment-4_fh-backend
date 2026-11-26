@@ -279,7 +279,7 @@ const findPublicMealsByProvider = async (
   providerId: string,
   query: MealQuery,
 ): Promise<{ data: Meal[]; pagination: PaginationMeta }> => {
-  const { name, isVegan, isBestSeller } = query?.filter || {};
+  const { name, isVegan, isBestSeller, mealCategoryId } = query?.filter || {};
   const { page = 1, pageSize = DEFAULT_PAGE_SIZE } = query?.pagination || {};
   const { sortBy = SORT_BY.CREATED_AT, sortType = SORT_TYPE.DESC } =
     query?.sort || {};
@@ -293,6 +293,7 @@ const findPublicMealsByProvider = async (
     ...(name && { name: { contains: name, mode: 'insensitive' } }),
     ...(isVegan !== undefined && { isVegan }),
     ...(isBestSeller !== undefined && { isBestSeller }),
+    ...(mealCategoryId && { mealCategoryId }),
   };
 
   const [data, total] = await Promise.all([
@@ -560,7 +561,8 @@ const findAllMealCategoriesForAdmin = async (
 const findAllMealsForAdmin = async (
   query: MealQuery,
 ): Promise<{ data: Meal[]; pagination: PaginationMeta }> => {
-  const { name, status, isVegan, isBestSeller } = query?.filter || {};
+  const { name, status, isVegan, isBestSeller, mealCategoryId } =
+    query?.filter || {};
   const { page = 1, pageSize = DEFAULT_PAGE_SIZE } = query?.pagination || {};
   const { sortBy = SORT_BY.CREATED_AT, sortType = SORT_TYPE.DESC } =
     query?.sort || {};
@@ -573,6 +575,7 @@ const findAllMealsForAdmin = async (
     ...(status && { status }),
     ...(isVegan !== undefined && { isVegan }),
     ...(isBestSeller !== undefined && { isBestSeller }),
+    ...(mealCategoryId && { mealCategoryId }),
   };
 
   const [data, total] = await Promise.all([

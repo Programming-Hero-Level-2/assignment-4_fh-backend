@@ -13,10 +13,12 @@ import {
 /* ===== Customer ===== */
 
 const placeOrder = asyncHandler(async (req, res) => {
-  if (!req.user) throw new ApiError(401, 'Unauthorized');
-
-  const data = CreateOrderSchema.parse(req.body);
-  const order = await orderService.placeOrder(req.user.userId, data);
+  console.log('Placing order with body:', req.body);
+  const data = CreateOrderSchema.parse({
+    ...req.body,
+    providerId: req.body.restaurantId,
+  });
+  const order = await orderService.placeOrder(req?.user?.userId!, data);
 
   res
     .status(201)

@@ -13,7 +13,7 @@ const router = express.Router();
 router.post(
   '/checkout',
   authenticate,
-  requireRole('CUSTOMER'),
+  requireRole('CUSTOMER', 'PROVIDER', 'ADMIN'),
   orderController.placeOrder,
 );
 
@@ -21,7 +21,7 @@ router.post(
 router.get(
   '/orders',
   authenticate,
-  requireRole('CUSTOMER'),
+  requireRole('CUSTOMER', 'PROVIDER', 'ADMIN'),
   orderController.getMyOrders,
 );
 

@@ -70,6 +70,11 @@ export type OrderItem = Prisma.OrderItemModel
  */
 export type ProviderProfile = Prisma.ProviderProfileModel
 /**
+ * Model CustomerProfile
+ * 
+ */
+export type CustomerProfile = Prisma.CustomerProfileModel
+/**
  * Model Review
  * 
  */

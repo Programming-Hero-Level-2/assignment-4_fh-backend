@@ -4,6 +4,7 @@ import { prisma } from '../../lib/prisma';
 import { PaginationMeta } from '../../shared/schemas/pagination.schema';
 import { SORT_BY, SORT_TYPE } from '../../shared/schemas/sort.schema';
 import { ApiError } from '../../utils/ApiError';
+import { profileService } from '../profile/profile.service';
 import { CreateReview, ReviewQuery } from './review.validation';
 
 const reviewInclude = {
@@ -20,6 +21,7 @@ const reviewInclude = {
 
 const createReview = async (userId: string, data: CreateReview) => {
   const { orderId, rating, comment } = data;
+  const customerProfileId = await profileService.findProfileIdByUserId(userId);
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -45,6 +47,7 @@ const createReview = async (userId: string, data: CreateReview) => {
       orderId,
       userId,
       providerId: order.providerId,
+      customerProfileId,
       rating,
       comment,
     },

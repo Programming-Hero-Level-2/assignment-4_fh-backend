@@ -6,6 +6,8 @@ import { SORT_BY, SORT_TYPE } from '../../shared/schemas/sort.schema';
 import { ApiError } from '../../utils/ApiError';
 import { PROVIDER_STATUS_TRANSITIONS } from './order.constant';
 import { CreateOrder, OrderQuery, UpdateOrderStatus } from './order.validation';
+import { profileService } from '../profile/profile.service';
+import { generateOrderNumber } from '../../utils/orderNumber';
 
 const orderInclude = {
   user: { select: { id: true, name: true, email: true } },
@@ -16,6 +18,11 @@ const orderInclude = {
     },
   },
 } satisfies Prisma.OrderInclude;
+
+const formatOrderIdentifier = (orderNumber?: number | null) => {
+  if (!orderNumber && orderNumber !== 0) return null;
+  return `ORD-${String(orderNumber).padStart(6, '0')}`;
+};
 
 /* ===== Customer ===== */
 
@@ -30,9 +37,12 @@ const placeOrder = async (userId: string, data: CreateOrder) => {
     items,
   } = data;
 
-  const provider = await prisma.providerProfile.findUnique({
-    where: { id: providerId },
-  });
+  const [provider, customerProfileId] = await Promise.all([
+    prisma.providerProfile.findUnique({
+      where: { id: providerId },
+    }),
+    profileService.findProfileIdByUserId(userId),
+  ]);
 
   if (!provider) throw new ApiError(404, 'Restaurant not found');
 
@@ -79,7 +89,6 @@ const placeOrder = async (userId: string, data: CreateOrder) => {
     };
   });
 
-  // Enforce minimum order amount
   if (totalAmount.lt(provider.minimumOrderAmount)) {
     throw new ApiError(
       400,
@@ -87,23 +96,48 @@ const placeOrder = async (userId: string, data: CreateOrder) => {
     );
   }
 
-  const order = await prisma.order.create({
+  const deliveryFee = new Prisma.Decimal(provider.deliveryFee);
+  const finalTotalAmount = totalAmount.add(deliveryFee);
+
+  let generatedOrderNumber: string | null = null;
+
+  generatedOrderNumber = generateOrderNumber();
+
+  const existOrderNumber = await prisma.order.findFirst({
+    where: { orderNumber: generatedOrderNumber },
+  });
+
+  if (existOrderNumber) {
+    generatedOrderNumber = generateOrderNumber();
+  }
+
+  console.log('Generated Order Number:>>', generatedOrderNumber);
+
+  const created = await prisma.order.create({
     data: {
       userId,
       providerId,
       customerName,
       deliveryAddress,
+      orderNumber: generatedOrderNumber, // Generate a unique order number
       phone,
       note,
+      customerProfileId,
       paymentMethod,
-      totalAmount,
+      totalAmount: finalTotalAmount,
       totalItems,
       items: { create: orderItems },
     },
+  });
+
+  const order = await prisma.order.findUnique({
+    where: { id: created.id },
     include: orderInclude,
   });
 
-  return order;
+  return order
+    ? { ...order, orderId: formatOrderIdentifier(order.orderNumber) }
+    : order;
 };
 
 const getMyOrders = async (
@@ -137,9 +171,12 @@ const getMyOrders = async (
 
   const totalPages = Math.ceil(total / sanitizedPageSize);
   const currentPage = Math.floor(skipAmount / sanitizedPageSize) + 1;
-
+  console.log('DATA:>>', data);
   return {
-    data,
+    data: data.map((o) => ({
+      ...o,
+      orderId: formatOrderIdentifier((o as any).orderNumber),
+    })),
     pagination: {
       totalItems: total,
       totalPages,
@@ -163,7 +200,9 @@ const getOrderById = async (id: string, userId: string, role: string) => {
     throw new ApiError(403, 'Forbidden: this order does not belong to you');
   }
 
-  return order;
+  return order
+    ? { ...order, orderId: formatOrderIdentifier(order.orderNumber) }
+    : order;
 };
 
 /* ===== Provider ===== */
@@ -201,7 +240,10 @@ const getProviderOrders = async (
   const currentPage = Math.floor(skipAmount / sanitizedPageSize) + 1;
 
   return {
-    data,
+    data: data.map((o) => ({
+      ...o,
+      orderId: formatOrderIdentifier((o as any).orderNumber),
+    })),
     pagination: {
       totalItems: total,
       totalPages,
@@ -241,7 +283,7 @@ const updateOrderStatus = async (
     include: orderInclude,
   });
 
-  return updated;
+  return { ...updated, orderId: formatOrderIdentifier(updated.orderNumber) };
 };
 
 /* ===== Admin ===== */
@@ -277,7 +319,10 @@ const getAllOrders = async (
   const currentPage = Math.floor(skipAmount / sanitizedPageSize) + 1;
 
   return {
-    data,
+    data: data.map((o) => ({
+      ...o,
+      orderId: formatOrderIdentifier((o as any).orderNumber),
+    })),
     pagination: {
       totalItems: total,
       totalPages,

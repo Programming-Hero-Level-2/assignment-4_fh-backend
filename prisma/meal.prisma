@@ -18,9 +18,9 @@ model Meal {
   imageUrl    String?
   status      MealStatus @default(AVAILABLE)
 
-  discountType    DiscountType? 
-  isVegan         Boolean      @default(false)
-  isBestSeller    Boolean      @default(false)
+  discountType    DiscountType?
+  isVegan         Boolean       @default(false)
+  isBestSeller    Boolean       @default(false)
   preparationTime Int?
 
   providerId String
@@ -39,7 +39,7 @@ model Meal {
 
 model MealCategory {
   id          String         @id @default(uuid())
-  name        String         
+  name        String
   description String?
   slug        String         @unique
   imageUrl    String?
