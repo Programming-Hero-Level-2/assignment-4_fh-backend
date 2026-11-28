@@ -63,7 +63,7 @@ router.get(
 /* ===== Shared (Customer + Admin) ===== */
 // View single order
 router.get(
-  '/:id',
+  '/orders/:id',
   authenticate,
   requireRole('CUSTOMER', 'ADMIN'),
   orderController.getOrderById,

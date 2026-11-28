@@ -59,7 +59,6 @@ const getUser = asyncHandler(async (req, res, _next) => {
   if (!user) {
     throw new ApiError(404, 'User not found');
   }
-
   res
     .status(200)
     .json(new ApiResponse(200, 'User retrieved successfully', user));

@@ -390,6 +390,28 @@ const update = async (
   return profile;
 };
 
+const deleteProviderById = async (id: string) => {
+  const existingProfile = await getProviderById(id);
+  if (!existingProfile) {
+    throw new ApiError(404, 'Provider Profile not found');
+  }
+
+  const deletedProfile = await prisma.providerProfile.delete({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+    },
+  });
+
+  if (!deletedProfile) {
+    throw new ApiError(500, 'Failed to delete Provider Profile');
+  }
+
+  return deletedProfile;
+};
+
 const findAllFeaturedProviders = async ({
   pagination,
   sort,
@@ -461,4 +483,5 @@ export const providerService = {
   findAllProviders,
   findAllFeaturedProviders,
   getProviderById,
+  deleteProviderById,
 };

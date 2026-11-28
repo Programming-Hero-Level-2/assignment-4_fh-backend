@@ -258,6 +258,17 @@ const findAllAdminProviders = asyncHandler(async (req, res) => {
   );
 });
 
+const deleteProviderById = asyncHandler(async (req, res) => {
+  const id = IDSchema.parse(req.params.id as string);
+  const deletedProvider = await providerService.deleteProviderById(id);
+
+  res
+    .status(200)
+    .json(
+      new ApiResponse(200, 'Provider deleted successfully', deletedProvider),
+    );
+});
+
 export const providerController = {
   /* provider-only */
   findProviderByUserId,
@@ -271,4 +282,5 @@ export const providerController = {
   /* admin-only */
   findAllAdminProviders,
   getAdminProviderById,
+  deleteProviderById,
 };
