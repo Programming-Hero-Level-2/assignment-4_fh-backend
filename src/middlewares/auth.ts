@@ -3,10 +3,8 @@ import { JwtPayload } from 'jsonwebtoken';
 import { verifyToken } from '../utils/token';
 import { ApiError } from '../utils/ApiError';
 import { prisma } from '../lib/prisma';
-import { User } from '../modules/user/user.validation';
 import { userService } from '../modules/user/user.service';
 import { asyncHandler } from '../utils/asyncHandler';
-import { ApiResponse } from '../utils/ApiResponse';
 
 export interface AuthUser {
   userId: string;
@@ -15,6 +13,7 @@ export interface AuthUser {
 
 // Extend Express Request
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace -- Express request augmentation requires a namespace.
   namespace Express {
     interface Request {
       user?: AuthUser;

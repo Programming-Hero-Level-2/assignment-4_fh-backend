@@ -1,7 +1,6 @@
-import express, { Application, Request, Response } from 'express';
+import express, { Application, Response } from 'express';
 import cors from 'cors';
 import morgan from 'morgan';
-import { ENV } from './config/env';
 import cookieParser from 'cookie-parser';
 import { ApiResponse } from './utils/ApiResponse';
 import { ApiError } from './utils/ApiError';

@@ -5,7 +5,7 @@
 > Do not write secrets, tokens, passwords, or `.env` values here.
 > Per-session work goes in `AI/SESSIONS.md`; this file holds durable knowledge only.
 
-- **Last updated:** 2026-11-27 (rev 7 — ISSUE-04 root cause traced to the SERIAL→TEXT column change in 51bb465)
+- **Last updated:** 2026-11-28 (rev 8 — build + lint green: start path fixed, ESLint flat config added, ISSUE-04 resolved in 649733d)
 - **Maintained by:** AI agent + user
 - **Project root:** repository root (`fh-backend`)
 
@@ -30,7 +30,7 @@ Node + TypeScript + Express 5 + Prisma 7 + PostgreSQL.
 | Validation | Zod v4 |
 | Auth | `jsonwebtoken` (HS256 access token), `bcrypt` |
 | Misc | `cors`, `morgan`, `cookie-parser`, `dotenv` |
-| Tooling | `ts-node-dev` (dev), `tsc` (build), `tsx` (seeds), Prettier (no ESLint config present) |
+| Tooling | `ts-node-dev` (dev), `tsc` (build), `tsx` (seeds), Prettier, ESLint 10 flat config (`eslint.config.mjs`, `typescript-eslint`) |
 
 No test framework and no test files exist.
 
@@ -39,13 +39,15 @@ No test framework and no test files exist.
 ```bash
 npm run dev        # ts-node-dev --respawn --transpile-only src/server.ts
 npm run build      # tsc → dist/
-npm start          # node dist/server.js
+npm start          # node dist/src/server.js
 npm run seed:admin # also: seed:users, seed:cuisine, seed:meal-categories, seed:meals
 npm run seed:all   # admin → users → cuisine → meal categories → meals
 ```
 
-Note: `lint` / `lint:fix` reference ESLint but no config is committed.
+Note: `lint` / `lint:fix` run ESLint via `eslint.config.mjs` (flat config, TypeScript-aware).
 `seed:provider-data` points at `src/seed/seedProviderData.ts`, which is fully commented out.
+`tsc` emits under `dist/src` (because `rootDir` is `.` and the schema-driven client lives
+outside `src/`), so `start`/`main` must point at `dist/src/server.js`.
 
 ## 4. Environment (`src/config/env.ts`, validated with Zod)
 
@@ -66,7 +68,7 @@ src/
   server.ts, app.ts              bootstrap, express pipeline, /api/v1/health
   routes/index.ts                mounts feature routers
   config/env.ts                  zod-validated env, exports ENV
-  config/index.ts                dotenv + { port, database_url }
+  config/index.ts                re-exports { port, database_url } from ENV (no dotenv load)
   lib/prisma.ts                  PrismaClient + PrismaPg adapter
   constants.ts                   DEFAULT_PAGE_SIZE=10, MAX_PAGE_SIZE=100
   middlewares/auth.ts            authenticate, requireRole, attachProviderId
@@ -208,20 +210,13 @@ at `/` — `orderRoutes` defines `GET /:id`, which can shadow new single-segment
   both `findMany` and `count` `where`, and is absent when omitted. **Caveat:** a malformed or
   empty `?mealCategoryId=` is now rejected by Zod and therefore returns **500**, not 400
   (`globalErrorHandler` has no ZodError mapping — ISSUE-02).
-- **ISSUE-04 — orderId/orderNumber mismatch + red build.** Root cause (confirmed
-  2026-11-27): the column's type changed while the formatter's signature did not.
-  `orderNumber` was added as `SERIAL` (Int) in migration `20260618191717_update_order_number`,
-  then converted to `TEXT` in `20260620150922_update_order_numbers`; the Prisma field is now
-  `orderNumber String @unique` and `generateOrderNumber()` returns `ORD-XXXXXXXX`. But
-  `formatOrderIdentifier(orderNumber?: number | null)` still declares `number`, so the three
-  uncast call sites (`order.service.ts:139, 204, 286`) fail TS2345 under `tsc`. The other
-  three (`:178, :245, :324`) are silenced with `(o as any).orderNumber`, which is why only
-  three errors surface. All of this arrived in commit `51bb465` (2026-11-27 02:52 +0600), so
-  **the break is committed, not local**. `npm run dev` uses `ts-node-dev --transpile-only`,
-  so dev runs fine and silently produces the double prefix `orderId: "ORD-ORD-XXXXXXXX"`
-  (verified at runtime: generator emits `ORD-WRE2K45L`, helper re-prefixes); only
-  `npm run build` (`tsc`) fails. Secondary: `padStart(6, '0')` is meaningless for strings, and
-  the uniqueness guard is check-then-create with a single retry (still P2002-racy).
+- **ISSUE-04 — orderId/orderNumber mismatch + red build.** ✅ **Build fixed 2026-11-27 in
+  commit `649733d`**: `formatOrderIdentifier` now accepts `string | number | null`, so the
+  former TS2345s at `order.service.ts:139, 204, 286` are gone and `tsc`/`npm run build` pass.
+  Still open on this issue: the helper re-prefixes an already-prefixed value, so responses
+  show `orderId: "ORD-ORD-XXXXXXXX"` (generator emits `ORD-…`), `padStart(6, '0')` is
+  meaningless for strings, and the uniqueness guard is check-then-create with a single retry
+  (still P2002-racy). These are runtime/correctness issues, not compile errors.
 - **ISSUE-05 — Pagination inconsistency.** `userService.getAllUsers` uses raw `pageSize`
   for `take`/`totalPages` instead of `sanitizedPageSize`. `PaginationQuerySchema` already
   caps `pageSize` at 100, so there is no practical overflow today; it is a drift risk.
@@ -235,8 +230,10 @@ at `/` — `orderRoutes` defines `GET /:id`, which can shadow new single-segment
   requires name/email even though they belong to User.
 - **ISSUE-07 — Meal category slug drift.** Create appends `-${providerId.slice(0,5)}`;
   update regenerates the bare slug → unique-constraint risk.
-- **ISSUE-08 — Config drift.** `CORS_ORIGIN` unused; PORT default 4000 vs 6000;
-  dotenv loaded twice (`env.ts` and `config/index.ts`).
+- **ISSUE-08 — Config drift.** `CORS_ORIGIN` unused; PORT default 4000 vs 6000.
+  ✅ **Duplicate dotenv load fixed 2026-11-28:** `config/index.ts` no longer calls
+  `dotenv.config({ debug: true })`; it reads the already-loaded `ENV`, which also removed
+  the DEBUG log spam on `npm start`.
 - **ISSUE-09 — Housekeeping.** Unused imports (`zod/v4/locales` in profile.service,
   `urlencoded` in user.controller), many `console.log`s, commented-out
   `seedProviderData.ts` still wired in `package.json`.
@@ -264,8 +261,8 @@ at `/` — `orderRoutes` defines `GET /:id`, which can shadow new single-segment
   (P2002 is unmapped).
 - **ISSUE-19 — Route shadowing hazard.** `orderRoutes` defines `GET /:id` mounted at `/`,
   so later single-segment routes at `/` are shadowed (e.g. `GET /reviews` hits ID parsing).
-- **ISSUE-20 — Tooling gaps.** No CI, no ESLint config, no OpenAPI/schema docs;
-  `tsc` is the only automated gate.
+- **ISSUE-20 — Tooling gaps.** No CI, no OpenAPI/schema docs. ✅ **ESLint added 2026-11-28**
+  (`eslint.config.mjs`, flat config with `typescript-eslint`), so `npm run lint` is a second gate.
 - **ISSUE-23 — Provider-scoped reads leak across tenants.** `mealService.findMealById`
   and `findMealCategoryById` query by `id` only (no `providerId` filter), and the
   controllers `getMeal` / `getMealCategory` back the PROVIDER+attachProviderId routes
@@ -279,14 +276,15 @@ at `/` — `orderRoutes` defines `GET /:id`, which can shadow new single-segment
   `updateAt` (not `updatedAt`), and `createProfile` omits `orders`/`reviews` counts that
   `getMyProfile` returns, so the profile shape differs between endpoints.
 
-## 12. Current working-tree snapshot (re-checked 2026-11-27, late session)
+## 12. Current working-tree snapshot (re-checked 2026-11-28)
 
-Branch `main`, **16 commits, working tree clean**. Commit `51bb465` ("fixed authorization
+Branch `main`, **19 commits**, working tree has the 2026-11-28 build/lint fixes (uncommitted).
+Commit `51bb465` ("fixed authorization
 and refactor code", 2026-11-27 02:52 +0600) absorbed everything that had been uncommitted:
 the profile module, the order-number work (`src/utils/orderNumber.ts`, `orderNumber`
 `SERIAL`→`TEXT` migrations), the order/review changes, the regenerated Prisma client, the
-meal `mealCategoryId` edits, and these AI docs. **The red build is therefore committed** —
-`npm run build` fails on `main` itself.
+meal `mealCategoryId` edits, and these AI docs. The former red build is resolved (commit
+`649733d`): `tsc`, `npm run build`, `npm start` and `npm run lint` all pass as of 2026-11-28.
 
 Earlier snapshots in this file ("15 commits, dirty tree") are historical. Treat this section
 as a snapshot; re-run `git log --oneline -1` and `git status` before relying on it.
@@ -321,7 +319,7 @@ and verification — not structural.
 | 2 | Stop role escalation | `CreateUserSchema`/`UpdateUserSchema` accept `role`; provider profile creation needs only `authenticate`; `isFeatured` is client-settable | No self-assigned ADMIN; provider privileges gated; self-promotion removed |
 | 3 | Error mapping | `globalErrorHandler` uses `err.statusCode || 500`; Zod/Prisma errors have none | 400/409/404 instead of 500; field-level `errors`; meaningful 5xx metrics |
 | 4 | Logging + enumeration | Bearer token and password-hash logs; 404 vs 401 on login | No secrets/PII in logs; generic login error; request IDs |
-| 5 | Order identity | Build fails (TS2345 ×3); `orderId` is `ORD-ORD-…`; one-shot collision retry | Green build; one canonical order number; collision-safe create |
+| 5 | Order identity | Build green since `649733d`; `orderId` is still `ORD-ORD-…`; one-shot collision retry | One canonical order number; collision-safe create |
 | 6 | Auth/config hardening | Hard-coded CORS, unused `CORS_ORIGIN`, `secure:false` cookie, hard-coded 1h token, no rate limit/helmet | Deployable to real origins; brute-force throttling; secure headers; env parity |
 | 7 | Query/pagination | Three copies in `order.controller`; ~~`MealQuerySchema` strips `mealCategoryId`~~ (fixed 2026-11-27, public + admin); global `SORT_BY`; broken next/prev links | Category filter works ✅; bad sort → 400; correct pagination links |
 | 8 | Service boundaries/DTOs | `meal.service` ~600 lines, `provider.service` ~450; `as unknown as` casts; duplicated enums | No immediate behavior change; lower regression risk, faster features |

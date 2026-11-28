@@ -17,6 +17,34 @@
 
 ---
 
+## 2026-11-28 — Make build, start and lint error-free
+
+- **Goal:** Fix all build-related errors so `npm run build`, `npm start` and `npm run lint` pass.
+- **Findings:** `tsc` was already green (the ISSUE-04 TS2345s were fixed in `649733d`); the
+  AI docs claiming a red build were stale. Two real failures remained:
+  1. `npm start` → `MODULE_NOT_FOUND dist/server.js`. `rootDir` is `.`, so `tsc` emits
+     `dist/src/server.js`, but `main`/`start` pointed at `dist/server.js`.
+  2. `npm run lint` → ESLint 10 found no `eslint.config.*`.
+- **Changes (files):**
+  - `package.json`: `main`/`start` → `dist/src/server.js`; lint scripts quote the glob so
+    ESLint (not bash) expands it. Added devDeps `typescript-eslint`, `@eslint/js`, `globals`.
+  - `eslint.config.mjs` (new): flat config, `typescript-eslint` recommended, Node globals,
+    ignores `dist`/`generated`, allows `_`-prefixed unused args, keeps `no-console` off.
+  - Dead imports removed: `app.ts` (`Request`, `ENV`), `middlewares/auth.ts` (`User`,
+    `ApiResponse`), `cuisine.controller.ts` (`ApiError`), `profile.service.ts` (`zod/v4/locales`),
+    `user.controller.ts` (`urlencoded`), `user.validation.ts` (`DEFAULT_PAGE_SIZE`),
+    `utils/token.ts` (`SignOptions`).
+  - Unused zod `ctx` params dropped in `cuisine.validation.ts` / `provider.validation.ts`.
+  - Real bugs fixed: `order.controller.placeOrder` now guards `req.user` instead of
+    `req?.user?.userId!`; `order.service` drops the useless `let … = null` assignment.
+  - `middlewares/auth.ts`: targeted `eslint-disable` for the Express `namespace` augmentation.
+  - `AI/CONTEXT.md` rev 8 to match.
+- **Verification run:** `npx tsc --noEmit` → 0; `npm run build` → 0, emits `dist/src/server.js`;
+  `npm start` → boots, `GET /api/v1/health` 200 and unknown route 404; `npm run lint` → 0;
+  `npm run dev` → boots, health 200.
+- **Follow-ups:** ISSUE-04's runtime defects (`ORD-ORD-…` double prefix, one-shot collision
+  retry) and ISSUE-01/13 authorization gaps remain.
+
 ## 2026-11-27 — Root cause of the `order.service` TS2345 errors (no code changes)
 
 - **Question:** why do `order.service.ts` lines 139/204/286 fail to compile?

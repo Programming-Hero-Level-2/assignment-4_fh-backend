@@ -27,7 +27,7 @@ export const CreateCuisineSchema = CuisineSchema.omit({
     .string()
     .min(2)
     .optional()
-    .transform((val, ctx) => {
+    .transform((val) => {
       // auto-generate slug from name if not provided - handled in service
       return val;
     }).optional(),

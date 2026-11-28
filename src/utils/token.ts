@@ -1,5 +1,5 @@
 // import jwt, { Jwt } from 'jsonwebtoken';
-import jwt, { SignOptions, Algorithm, JwtPayload } from 'jsonwebtoken';
+import jwt, { Algorithm, JwtPayload } from 'jsonwebtoken';
 import { ApiError } from './ApiError';
 import { ENV } from '../config/env';
 

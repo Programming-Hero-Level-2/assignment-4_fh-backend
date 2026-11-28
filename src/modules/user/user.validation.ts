@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { DEFAULT_PAGE_SIZE } from '../../constants';
 import { PaginationQuerySchema } from '../../shared/schemas/pagination.schema';
 import { SortQuerySchema } from '../../shared/schemas/sort.schema';
 

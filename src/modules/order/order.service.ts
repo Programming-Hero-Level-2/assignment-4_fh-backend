@@ -99,9 +99,7 @@ const placeOrder = async (userId: string, data: CreateOrder) => {
   const deliveryFee = new Prisma.Decimal(provider.deliveryFee);
   const finalTotalAmount = totalAmount.add(deliveryFee);
 
-  let generatedOrderNumber: string | null = null;
-
-  generatedOrderNumber = generateOrderNumber();
+  let generatedOrderNumber = generateOrderNumber();
 
   const existOrderNumber = await prisma.order.findFirst({
     where: { orderNumber: generatedOrderNumber },
