@@ -17,6 +17,40 @@
 
 ---
 
+## 2026-11-27 — Root cause of the `order.service` TS2345 errors (no code changes)
+
+- **Question:** why do `order.service.ts` lines 139/204/286 fail to compile?
+- **Root cause:** a type migration that updated the data layer but not the formatter.
+  1. Migration `20260618191717_update_order_number` added
+     `ALTER TABLE "orders" ADD COLUMN "orderNumber" SERIAL NOT NULL` + unique index.
+  2. Migration `20260620150922_update_order_numbers` converted it:
+     `SET DATA TYPE TEXT`, `DROP DEFAULT`, `DROP SEQUENCE`. Prisma now declares
+     `orderNumber String @unique` (`prisma/order.prisma:21`).
+  3. The new `generateOrderNumber()` (`src/utils/orderNumber.ts`) returns a string such as
+     `ORD-WRE2K45L` (verified by running it).
+  4. But `formatOrderIdentifier` was left with the numeric-era signature
+     `(orderNumber?: number | null)` and still does `` `ORD-${String(n).padStart(6,'0')}` ``.
+     Passing Prisma's `string` into a `number` parameter is the TS2345.
+- **Why only 3 of 6 call sites error:** `:178`, `:245`, `:324` pass
+  `(o as any).orderNumber`, casting the type away. `:139`, `:204` pass `order.orderNumber`
+  and `:286` passes `updated.orderNumber`, all strongly typed `string` → 3 errors.
+- **Git archaeology:** all of this (helper, generator, column, migrations) landed together in
+  commit `51bb465`, authored 2026-11-27 02:52 +0600. The working tree was committed mid-review;
+  `git status` is now clean and HEAD is 16 commits (was 15). So the failure is on `main`, and
+  `git stash`/`checkout` will NOT make the build green.
+- **Runtime impact today:** `npm run dev` is
+  `ts-node-dev --respawn --transpile-only`, which strips types without checking them, so the
+  app boots and returns `orderId: "ORD-ORD-ABC123XY"` for every order (double prefix,
+  demonstrated from the real generator output). Only `npm run build` (`tsc`) fails.
+- **Secondary defects in the same helper:** prefixing twice; `padStart` meaningless for
+  strings; the uniqueness guard is `findFirst` then `create` with one retry, so concurrent
+  inserts can still hit the unique index (P2002 → 500 via ISSUE-02).
+- **Verification:** `npx tsc --noEmit` → exit 2, exactly those three errors, now on a clean tree.
+- **No code changed** (awaiting permission). Docs updated: `AI/CONTEXT.md` rev 7.
+- **Recommended fix when allowed:** change the parameter to `string | null`, return the value
+  unchanged (drop the `ORD-` prefix and `padStart`), delete the three `as any` casts, and
+  generate/rely on the DB unique constraint with a retry loop instead of check-then-create.
+
 ## 2026-11-27 — Review of the ISSUE-03 fix (runtime-verified)
 
 - **Question:** does the `mealCategoryId` fix actually work, on both paths?

@@ -5,7 +5,7 @@
 > Do not write secrets, tokens, passwords, or `.env` values here.
 > Per-session work goes in `AI/SESSIONS.md`; this file holds durable knowledge only.
 
-- **Last updated:** 2026-11-27 (rev 6 — ISSUE-03 review: runtime-verified, 500-on-bad-input caveat)
+- **Last updated:** 2026-11-27 (rev 7 — ISSUE-04 root cause traced to the SERIAL→TEXT column change in 51bb465)
 - **Maintained by:** AI agent + user
 - **Project root:** repository root (`fh-backend`)
 
@@ -208,11 +208,20 @@ at `/` — `orderRoutes` defines `GET /:id`, which can shadow new single-segment
   both `findMany` and `count` `where`, and is absent when omitted. **Caveat:** a malformed or
   empty `?mealCategoryId=` is now rejected by Zod and therefore returns **500**, not 400
   (`globalErrorHandler` has no ZodError mapping — ISSUE-02).
-- **ISSUE-04 — orderId/orderNumber mismatch + red build.** `formatOrderIdentifier` is
-  typed `number` and prefixes `ORD-`, but `orderNumber` is the string `ORD-XXXXXXXX` →
-  responses contain `orderId: "ORD-ORD-XXXXXXXX"`. Read-only `npx tsc --noEmit`
-  (2026-11-26) fails with TS2345 at `order.service.ts:139, 204, 286`; `npm run build`
-  is currently broken.
+- **ISSUE-04 — orderId/orderNumber mismatch + red build.** Root cause (confirmed
+  2026-11-27): the column's type changed while the formatter's signature did not.
+  `orderNumber` was added as `SERIAL` (Int) in migration `20260618191717_update_order_number`,
+  then converted to `TEXT` in `20260620150922_update_order_numbers`; the Prisma field is now
+  `orderNumber String @unique` and `generateOrderNumber()` returns `ORD-XXXXXXXX`. But
+  `formatOrderIdentifier(orderNumber?: number | null)` still declares `number`, so the three
+  uncast call sites (`order.service.ts:139, 204, 286`) fail TS2345 under `tsc`. The other
+  three (`:178, :245, :324`) are silenced with `(o as any).orderNumber`, which is why only
+  three errors surface. All of this arrived in commit `51bb465` (2026-11-27 02:52 +0600), so
+  **the break is committed, not local**. `npm run dev` uses `ts-node-dev --transpile-only`,
+  so dev runs fine and silently produces the double prefix `orderId: "ORD-ORD-XXXXXXXX"`
+  (verified at runtime: generator emits `ORD-WRE2K45L`, helper re-prefixes); only
+  `npm run build` (`tsc`) fails. Secondary: `padStart(6, '0')` is meaningless for strings, and
+  the uniqueness guard is check-then-create with a single retry (still P2002-racy).
 - **ISSUE-05 — Pagination inconsistency.** `userService.getAllUsers` uses raw `pageSize`
   for `take`/`totalPages` instead of `sanitizedPageSize`. `PaginationQuerySchema` already
   caps `pageSize` at 100, so there is no practical overflow today; it is a drift risk.
@@ -270,19 +279,17 @@ at `/` — `orderRoutes` defines `GET /:id`, which can shadow new single-segment
   `updateAt` (not `updatedAt`), and `createProfile` omits `orders`/`reviews` counts that
   `getMyProfile` returns, so the profile shape differs between endpoints.
 
-## 12. Current working-tree snapshot (re-checked 2026-11-27)
+## 12. Current working-tree snapshot (re-checked 2026-11-27, late session)
 
-Branch `main`, 15 commits. **Unchanged since 2026-11-26** — the app re-read on
-2026-11-27 found no new commits, files, or edits. Uncommitted work still present
-(profile module, order-number work, order/review changes):
+Branch `main`, **16 commits, working tree clean**. Commit `51bb465` ("fixed authorization
+and refactor code", 2026-11-27 02:52 +0600) absorbed everything that had been uncommitted:
+the profile module, the order-number work (`src/utils/orderNumber.ts`, `orderNumber`
+`SERIAL`→`TEXT` migrations), the order/review changes, the regenerated Prisma client, the
+meal `mealCategoryId` edits, and these AI docs. **The red build is therefore committed** —
+`npm run build` fails on `main` itself.
 
-- Modified: `generated/prisma/*` (client), `prisma/{meal,order,profile,review,users}.prisma`,
-  `src/modules/order/*`, `src/modules/review/review.service.ts`, `src/routes/index.ts`.
-- New/untracked: `src/modules/profile/`, `src/utils/orderNumber.ts`,
-  `generated/prisma/models/CustomerProfile.ts`, and four 2026-04/2026-06 migrations.
-- AI context docs: `AI/CONTEXT.md`, `AI/SESSIONS.md` (created 2026-11-26, docs only).
-
-Treat this list as a snapshot; re-run `git status` before relying on it.
+Earlier snapshots in this file ("15 commits, dirty tree") are historical. Treat this section
+as a snapshot; re-run `git log --oneline -1` and `git status` before relying on it.
 
 ## 14. Architecture review (2026-11-26, docs-only session)
 

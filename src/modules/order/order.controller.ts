@@ -95,7 +95,7 @@ const getProviderOrders = asyncHandler(async (req, res) => {
     req.providerId,
     query,
   );
-
+console.log(`Provider Orders: ${JSON.stringify(data)}`);
   res.status(200).json(
     new ApiResponse(200, 'Provider orders retrieved successfully', {
       orders: data,
