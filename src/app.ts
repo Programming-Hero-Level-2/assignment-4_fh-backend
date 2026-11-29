@@ -13,7 +13,7 @@ const app: Application = express();
 app.use(
   cors({
     credentials: true,
-    origin: 'http://localhost:3000',
+    origin: 'https://food-hub-git-main-naiem4s-projects.vercel.app/',
   }),
 );
 app.use(express.json({ limit: '16kb' }));
